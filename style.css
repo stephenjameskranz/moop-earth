@@ -51,6 +51,10 @@ h1 {
   margin-bottom: 1.6rem;
 }
 
+/* No lonely last words: balanced headings and buttons, tidy paragraph endings */
+h1, .btn { text-wrap: balance; }
+.body-text { text-wrap: pretty; }
+
 /* --- Buttons (nav links) --- */
 
 .btn-group {
