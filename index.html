@@ -12,6 +12,8 @@
       margin-bottom: 2rem;
     }
     /* "Magical Office" is about 6em wide: shrink with the screen so the title stays on two lines */
+    /* longest button, "EACH DAY, ONE MORE", is about 11.7em: keep every button on one line */
+    .btn { font-size: min(2rem, calc((100vw - 6rem) / 12)); }
     h1 { margin-bottom: .5rem; font-size: min(5rem, calc((100vw - 3rem) / 6.3)); line-height: 1.1; }
     .subtitle {
       font-family: 'Cormorant Infant', serif;
