@@ -11,7 +11,8 @@
       height: auto;
       margin-bottom: 2rem;
     }
-    h1 { margin-bottom: .5rem; }
+    /* "Magical Office" is about 6em wide: shrink with the screen so the title stays on two lines */
+    h1 { margin-bottom: .5rem; font-size: min(5rem, calc((100vw - 3rem) / 6.3)); line-height: 1.1; }
     .subtitle {
       font-family: 'Cormorant Infant', serif;
       font-style: italic;
