@@ -1,0 +1,71 @@
+/* Shared by the Magical Symbols of Peace page and each symbol's page. */
+
+body { justify-content: flex-start; }
+
+.emblem-home { width: 110px; height: auto; margin-bottom: 2rem; }
+
+/* Two-line titles ("Magical Symbols / of Peace"): the first line is about 7.3em wide,
+   so the size follows the screen and the title stays on two lines */
+h1 { font-size: min(5rem, calc((100vw - 3rem) / 7.7)); line-height: 1.1; margin-bottom: 1.75rem; }
+
+.intro { text-align: center; }
+
+.back { font-family: 'Ysabeau Infant', sans-serif; font-weight: 600; letter-spacing: .05em; margin-top: 3rem; }
+.back a { color: rgb(80, 80, 80); text-decoration: none; }
+.back a:hover { color: var(--dark); text-decoration: underline; }
+
+/* --- Cards (Magical Symbols of Peace page) --- */
+
+.column.wide { max-width: 760px; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+  text-align: left;
+}
+
+.card {
+  display: block;
+  background: #fff;
+  border: 1px solid rgba(16, 16, 16, .14);
+  border-radius: 2px;
+  color: var(--dark);
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.card .art {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: rgb(239, 239, 239);
+  overflow: hidden;
+}
+/* The picture fits inside the grey area with a margin, whatever its shape */
+.card .art img {
+  position: absolute;
+  inset: 1.5rem;
+  width: calc(100% - 3rem);
+  height: calc(100% - 3rem);
+  object-fit: contain;
+  transition: transform .25s ease-out;
+}
+.card:hover .art img { transform: scale(1.04); }
+
+.card .body { display: grid; gap: .5rem; padding: 1rem 1rem 1.15rem; }
+.card h2 {
+  font: 700 1.75rem/1.1 'Cormorant Infant', serif;
+  text-wrap: balance;
+}
+.card:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
+.card .sum { font: 500 1.05rem/1.45 'Ysabeau Infant', sans-serif; color: rgb(85, 85, 80); text-wrap: pretty; }
+/* --- A symbol's own page --- */
+
+.symbol-art { margin: .5rem auto 2.25rem; }
+.symbol-art img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.symbol-art img.flag { width: 100%; outline: 1px solid rgba(16, 16, 16, .14); }
+.symbol-art img.round { width: min(100%, 360px); }
+
+.symbol-text { text-align: left; }
+.symbol-text h2 { font: 700 2rem/1.15 'Cormorant Infant', serif; margin: 2rem 0 .75rem; }
