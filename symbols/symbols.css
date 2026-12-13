@@ -77,3 +77,4 @@ h1 { font-size: min(5rem, calc((100vw - 3rem) / 7.7)); line-height: 1.1; margin-
 .compare img.flag { outline: 1px solid rgba(16, 16, 16, .14); }
 .compare figcaption { font: 600 1rem 'Ysabeau Infant', sans-serif; letter-spacing: .03em; color: rgb(85, 85, 80); text-align: center; margin-top: .6rem; }
 .compare figcaption .date { font-weight: 500; letter-spacing: 0; }
+.compare.three { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
