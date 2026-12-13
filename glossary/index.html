@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Glossary · Magical Office of Peace</title>
+  <title>Magical Glossary of Peace</title>
   <meta name="description" content="Words and names used by the Magical Office of Peace, and what they mean.">
   <link rel="stylesheet" href="../style.css">
   <style>
     body { justify-content: flex-start; }
     .column { max-width: 680px; }
     .emblem { width: 110px; height: auto; margin-bottom: 2rem; }
-    h1 { font-size: min(5rem, calc((100vw - 3rem) / 4.6)); margin-bottom: 1.5rem; }
+    /* "Magical Glossary" is about 7.2em wide: shrink with the screen so the title stays on two lines */
+    h1 { font-size: min(5rem, calc((100vw - 3rem) / 7.6)); line-height: 1.1; margin-bottom: 1.75rem; }
 
     .sans { font-family: 'Ysabeau Infant', sans-serif; }
 
@@ -81,7 +82,7 @@
   <div class="column">
     <a href="/"><img src="../assets/emblem.png" alt="Magical Office of Peace, home" class="emblem"></a>
 
-    <h1>Glossary</h1>
+    <h1>Magical Glossary<br>of Peace</h1>
 
     <div id="controls" hidden>
       <input id="search" class="search" type="search" placeholder="Search the glossary" aria-label="Search the glossary" autocomplete="off">
