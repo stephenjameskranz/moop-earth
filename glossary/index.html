@@ -102,6 +102,9 @@
   // Paste the CSV link from File → Share → Publish to web (Published tab, CSV) here:
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7pd8wDD7qxrZ5PvQbE1l0njanwh169DobXhU3gywCvf7qw0yCEHIOPAvmXb_5AtIQjfyODsOpfkQy/pub?gid=1&single=true&output=csv";
 
+  // Category buttons, and the category under each entry. Set to true to show them.
+  const SHOW_CATEGORIES = false;
+
   const $ = (id) => document.getElementById(id);
   let entries = [];
   let activeCategory = "";
@@ -174,7 +177,7 @@
       .sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
     entries.forEach((e) => {
       e.letter = firstLetter(e.term);
-      e.haystack = [e.term, ...e.aliases, e.short, e.full, e.category].join(" ").toLowerCase();
+      e.haystack = [e.term, ...e.aliases, e.short, e.full, SHOW_CATEGORIES ? e.category : ""].join(" ").toLowerCase();
     });
   }
 
@@ -191,7 +194,7 @@
         .filter((id) => byId.has(id))
         .map((id) => `<a href="#${escapeHTML(id)}">${escapeHTML(byId.get(id).term)}</a>`);
       const meta = [];
-      if (e.category) meta.push(`<span class="category">${escapeHTML(e.category)}</span>`);
+      if (SHOW_CATEGORIES && e.category) meta.push(`<span class="category">${escapeHTML(e.category)}</span>`);
       if (related.length) meta.push(`See also: ${related.join(", ")}`);
       html += `<article class="entry" id="${escapeHTML(e.id)}" data-id="${escapeHTML(e.id)}">
         <h2><a href="#${escapeHTML(e.id)}">${escapeHTML(e.term)}</a></h2>
@@ -207,7 +210,7 @@
 
   function renderChips() {
     const cats = [...new Set(entries.map((e) => e.category).filter(Boolean))].sort();
-    if (cats.length < 2) { $("chips").hidden = true; return; }
+    if (!SHOW_CATEGORIES || cats.length < 2) { $("chips").hidden = true; return; }
     $("chips").innerHTML = ["", ...cats]
       .map((c) => `<button type="button" class="chip" data-cat="${escapeHTML(c)}" aria-pressed="${c === activeCategory}">${c ? escapeHTML(c) : "All"}</button>`)
       .join("");
