@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glossary · Magical Office of Peace</title>
+  <meta name="description" content="Words and names used by the Magical Office of Peace, and what they mean.">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    body { justify-content: flex-start; }
+    .column { max-width: 680px; }
+    .emblem { width: 110px; height: auto; margin-bottom: 2rem; }
+    h1 { font-size: min(5rem, calc((100vw - 3rem) / 4.6)); margin-bottom: 1.5rem; }
+
+    .sans { font-family: 'Ysabeau Infant', sans-serif; }
+
+    /* --- Search and filters --- */
+    .search {
+      font: 500 1.25rem 'Ysabeau Infant', sans-serif;
+      width: 100%;
+      padding: .7rem 1rem;
+      border: 2px solid var(--dark);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--dark);
+    }
+    .search:focus { outline: 3px solid rgb(180, 180, 180); outline-offset: 2px; }
+
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: .9rem; }
+    .chip {
+      font: 600 .95rem 'Ysabeau Infant', sans-serif;
+      letter-spacing: .04em;
+      padding: .3rem .8rem;
+      border: 1.5px solid var(--dark);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--dark);
+      cursor: pointer;
+    }
+    .chip[aria-pressed="true"] { background: var(--dark); color: var(--light); }
+
+    .letters { display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem .55rem; margin-top: 1.1rem; }
+    .letters a {
+      font: 600 1.15rem 'Cormorant Infant', serif;
+      color: var(--dark);
+      text-decoration: none;
+    }
+    .letters a:hover { text-decoration: underline; }
+    .letters span { font: 600 1.15rem 'Cormorant Infant', serif; color: rgb(190, 190, 190); }
+
+    .status { font: 500 1.05rem 'Ysabeau Infant', sans-serif; color: rgb(100, 100, 100); margin-top: 1.25rem; min-height: 1.5em; }
+
+    /* --- Entries --- */
+    .entries { text-align: left; margin-top: 1rem; }
+    .letter-head {
+      font: 700 2.4rem 'Cormorant Infant', serif;
+      border-bottom: 1px solid rgb(200, 200, 200);
+      margin: 2.25rem 0 .5rem;
+      padding-bottom: .1rem;
+    }
+    .entry { padding: 1rem 0 1.1rem; border-bottom: 1px solid rgb(228, 228, 228); scroll-margin-top: 1.5rem; }
+    .entry:last-child { border-bottom: none; }
+    .entry h2 { font: 700 1.9rem/1.15 'Cormorant Infant', serif; text-wrap: balance; }
+    .entry h2 a { color: var(--dark); text-decoration: none; }
+    .entry h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+    .entry .aliases { font: italic 500 1.1rem 'Cormorant Infant', serif; color: rgb(90, 90, 90); margin-top: .1rem; }
+    .entry .short { font: 600 1.2rem/1.45 'Ysabeau Infant', sans-serif; margin-top: .45rem; text-wrap: pretty; }
+    .entry .full p { font: 500 1.15rem/1.5 'Ysabeau Infant', sans-serif; margin-top: .6rem; text-wrap: pretty; }
+    .entry .full a, .entry .meta a { color: var(--dark); }
+    .entry .meta { font: 500 .98rem/1.5 'Ysabeau Infant', sans-serif; color: rgb(100, 100, 100); margin-top: .7rem; }
+    .entry .category { text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+    .entry.highlight { animation: flash 2.2s ease-out; }
+    @keyframes flash { from { background: rgb(236, 236, 236); } to { background: transparent; } }
+
+    .back { font-family: 'Ysabeau Infant', sans-serif; font-weight: 600; letter-spacing: .05em; margin-top: 3rem; }
+    .back a { color: rgb(80, 80, 80); text-decoration: none; }
+    .back a:hover { color: var(--dark); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="column">
+    <a href="/"><img src="../assets/emblem.png" alt="Magical Office of Peace, home" class="emblem"></a>
+
+    <h1>Glossary</h1>
+
+    <div id="controls" hidden>
+      <input id="search" class="search" type="search" placeholder="Search the glossary" aria-label="Search the glossary" autocomplete="off">
+      <div id="chips" class="chips" role="group" aria-label="Filter by category"></div>
+      <nav id="letters" class="letters" aria-label="Jump to letter"></nav>
+    </div>
+
+    <p id="status" class="status" role="status">Loading…</p>
+
+    <div id="entries" class="entries"></div>
+
+    <p class="back"><a href="/">← Magical Office of Peace</a></p>
+  </div>
+
+  <script>
+  // The glossary is edited in the "MOOP Glossary" Google Sheet.
+  // Paste the CSV link from File → Share → Publish to web (Published tab, CSV) here:
+  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7pd8wDD7qxrZ5PvQbE1l0njanwh169DobXhU3gywCvf7qw0yCEHIOPAvmXb_5AtIQjfyODsOpfkQy/pub?gid=1&single=true&output=csv";
+
+  const $ = (id) => document.getElementById(id);
+  let entries = [];
+  let activeCategory = "";
+
+  // Parse CSV, including quoted fields that contain commas, quotes and line breaks.
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQuotes = false;
+        } else field += c;
+      } else if (c === '"') inQuotes = true;
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(field); rows.push(row); row = []; field = "";
+      } else field += c;
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  function escapeHTML(s) {
+    return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // A small, safe subset of Markdown: paragraphs, line breaks, **bold**, *italic*, [links](url).
+  function renderMarkdown(src) {
+    return src.trim().split(/\n\s*\n/).map((para) => {
+      let h = escapeHTML(para.trim());
+      h = h.replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/|#)[^\s)]*)\)/g, (m, label, url) => {
+        const external = /^https?:\/\//.test(url) && !/^https?:\/\/(www\.)?moop\.earth(\/|$)/.test(url);
+        return `<a href="${url}"${external ? ' rel="noopener"' : ""}>${label}</a>`;
+      });
+      h = h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      h = h.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+      h = h.replace(/\n/g, "<br>");
+      return `<p>${h}</p>`;
+    }).join("");
+  }
+
+  function splitList(s) {
+    return (s || "").split(",").map((x) => x.trim()).filter(Boolean);
+  }
+
+  function firstLetter(term) {
+    const ch = term.normalize("NFD").replace(/[̀-ͯ]/g, "").charAt(0).toUpperCase();
+    return /[A-Z]/.test(ch) ? ch : "#";
+  }
+
+  function load(rows) {
+    const header = rows.shift().map((h) => h.trim().toLowerCase());
+    const col = (name) => header.indexOf(name);
+    const get = (r, name) => (col(name) >= 0 ? (r[col(name)] || "").trim() : "");
+    entries = rows
+      .map((r) => ({
+        id: get(r, "id"),
+        term: get(r, "term"),
+        aliases: splitList(get(r, "aliases")),
+        short: get(r, "short_def"),
+        full: get(r, "full_def"),
+        category: get(r, "category"),
+        related: splitList(get(r, "related")),
+      }))
+      .filter((e) => e.id && e.term)
+      .sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
+    entries.forEach((e) => {
+      e.letter = firstLetter(e.term);
+      e.haystack = [e.term, ...e.aliases, e.short, e.full, e.category].join(" ").toLowerCase();
+    });
+  }
+
+  function renderEntries() {
+    const byId = new Map(entries.map((e) => [e.id, e]));
+    let html = "", lastLetter = "";
+    for (const e of entries) {
+      if (e.letter !== lastLetter) {
+        if (lastLetter) html += "</section>";
+        html += `<section data-letter="${e.letter}"><h2 class="letter-head" id="letter-${e.letter === "#" ? "num" : e.letter}">${e.letter}</h2>`;
+        lastLetter = e.letter;
+      }
+      const related = e.related
+        .filter((id) => byId.has(id))
+        .map((id) => `<a href="#${escapeHTML(id)}">${escapeHTML(byId.get(id).term)}</a>`);
+      const meta = [];
+      if (e.category) meta.push(`<span class="category">${escapeHTML(e.category)}</span>`);
+      if (related.length) meta.push(`See also: ${related.join(", ")}`);
+      html += `<article class="entry" id="${escapeHTML(e.id)}" data-id="${escapeHTML(e.id)}">
+        <h2><a href="#${escapeHTML(e.id)}">${escapeHTML(e.term)}</a></h2>
+        ${e.aliases.length ? `<p class="aliases">Also: ${e.aliases.map(escapeHTML).join(", ")}</p>` : ""}
+        ${e.short ? `<p class="short">${escapeHTML(e.short)}</p>` : ""}
+        ${e.full ? `<div class="full">${renderMarkdown(e.full)}</div>` : ""}
+        ${meta.length ? `<p class="meta">${meta.join(" · ")}</p>` : ""}
+      </article>`;
+    }
+    if (lastLetter) html += "</section>";
+    $("entries").innerHTML = html;
+  }
+
+  function renderChips() {
+    const cats = [...new Set(entries.map((e) => e.category).filter(Boolean))].sort();
+    if (cats.length < 2) { $("chips").hidden = true; return; }
+    $("chips").innerHTML = ["", ...cats]
+      .map((c) => `<button type="button" class="chip" data-cat="${escapeHTML(c)}" aria-pressed="${c === activeCategory}">${c ? escapeHTML(c) : "All"}</button>`)
+      .join("");
+  }
+
+  function applyFilter() {
+    const q = $("search").value.trim().toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    const visible = new Set(
+      entries
+        .filter((e) => (!activeCategory || e.category === activeCategory) && words.every((w) => e.haystack.includes(w)))
+        .map((e) => e.id)
+    );
+    document.querySelectorAll(".entry").forEach((el) => { el.hidden = !visible.has(el.dataset.id); });
+    const lettersShown = new Set();
+    document.querySelectorAll("section[data-letter]").forEach((sec) => {
+      const any = [...sec.querySelectorAll(".entry")].some((el) => !el.hidden);
+      sec.hidden = !any;
+      if (any) lettersShown.add(sec.dataset.letter);
+    });
+    const all = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    if (entries.some((e) => e.letter === "#")) all.unshift("#");
+    $("letters").innerHTML = all
+      .map((L) => lettersShown.has(L) ? `<a href="#letter-${L === "#" ? "num" : L}">${L}</a>` : `<span aria-hidden="true">${L}</span>`)
+      .join("");
+    const n = visible.size;
+    $("status").textContent = n === entries.length
+      ? `${n} ${n === 1 ? "term" : "terms"}`
+      : n === 0 ? "No terms match." : `${n} of ${entries.length} terms`;
+  }
+
+  function showHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.classList.contains("entry") && el.hidden) {
+      $("search").value = ""; activeCategory = ""; renderChips(); applyFilter();
+    }
+    el.scrollIntoView({ block: "start" });
+    if (el.classList.contains("entry")) {
+      el.classList.remove("highlight"); void el.offsetWidth; el.classList.add("highlight");
+    }
+  }
+
+  async function init() {
+    if (!SHEET_CSV_URL) { $("status").textContent = "The glossary is on its way."; return; }
+    try {
+      const res = await fetch(SHEET_CSV_URL, { cache: "no-cache" });
+      if (!res.ok) throw new Error(res.status);
+      const rows = parseCSV(await res.text());
+      if (!rows.length) throw new Error("empty");
+      load(rows);
+    } catch (err) {
+      $("status").textContent = "The glossary could not be loaded. Please try again in a moment.";
+      return;
+    }
+    if (!entries.length) { $("status").textContent = "The glossary is on its way."; return; }
+    $("controls").hidden = false;
+    renderEntries();
+    renderChips();
+    applyFilter();
+    showHash();
+  }
+
+  $("search").addEventListener("input", applyFilter);
+  $("chips").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".chip");
+    if (!btn) return;
+    activeCategory = btn.dataset.cat;
+    renderChips();
+    applyFilter();
+  });
+  window.addEventListener("hashchange", showHash);
+  init();
+  </script>
+</body>
+</html>
