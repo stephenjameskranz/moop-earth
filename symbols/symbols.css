@@ -78,3 +78,10 @@ h1 { font-size: min(5rem, calc((100vw - 3rem) / 7.7)); line-height: 1.1; margin-
 .compare figcaption { font: 600 1rem 'Ysabeau Infant', sans-serif; letter-spacing: .03em; color: rgb(85, 85, 80); text-align: center; margin-top: .6rem; }
 .compare figcaption .date { font-weight: 500; letter-spacing: 0; }
 .compare.three { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.symbol-text h3 { font: 700 1.5rem/1.2 'Cormorant Infant', serif; margin: 2rem 0 .6rem; }
+.truths { padding-left: 1.6em; }
+.truths li { padding-left: .3em; margin-bottom: .35rem; }
+.truths li::marker { font-weight: 600; }
+.symbol-text .body-text a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.symbol-text .body-text a:hover { text-decoration-thickness: 2px; }
+.symbol-text h3[id] { scroll-margin-top: 1.5rem; }
